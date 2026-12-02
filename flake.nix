@@ -3,8 +3,6 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    # Only cacert comes from here, for CVE-2026-111943; drop once nixpkgs carries nss-cacert 3.131.1.
-    nixpkgs-cacert.url = "github:NixOS/nixpkgs/nixos-unstable-small";
     nixgl = {
       url = "github:nix-community/nixGL";
       flake = false;
@@ -15,7 +13,6 @@
   outputs =
     {
       nixpkgs,
-      nixpkgs-cacert,
       nixgl,
       hermes-agent,
       ...
@@ -40,6 +37,18 @@
                 #undef ONCE_FLAG_INIT'
               '';
             });
+            # GHC 9.12 ships time and Cabal-syntax newer than hadolint's dependencies allow.
+            haskellPackages = prev.haskellPackages.extend (
+              _: hprev: {
+                language-docker = final.haskell.lib.doJailbreak hprev.language-docker;
+                spdx = final.haskell.lib.doJailbreak hprev.spdx;
+              }
+            );
+            mycli = prev.mycli.overridePythonAttrs (old: {
+              pythonRelaxDeps = old.pythonRelaxDeps ++ [ "pycryptodomex" ];
+            });
+            # surrealdb vendors a prefixed jemalloc, which nixpkgs' cargo hook would swap for the system one.
+            surrealdb = prev.surrealdb.overrideAttrs { dontCargoUseSystemLibs = true; };
             droid = final.callPackage ./pkgs/droid.nix { };
             envoy = final.callPackage ./pkgs/envoy.nix { };
             qdrant = final.callPackage ./pkgs/qdrant.nix { };
@@ -57,7 +66,7 @@
         # openclaw is flagged for prompt injection with full system access, which the sandbox contains.
         config.permittedInsecurePackages = [
           "python3.14-ecdsa-0.19.2"
-          "openclaw-2026.6.33"
+          "openclaw-2026.10.5"
         ];
       };
     in
@@ -71,13 +80,7 @@
           # toolchain.nix demotes the loser of every collision that matters;
           # this only keeps the long tail from failing the build.
           ignoreCollisions = true;
-          paths = [
-            pkgs.nix
-          ]
-          ++ import ./toolchain.nix {
-            inherit pkgs nixpkgs;
-            inherit (nixpkgs-cacert.legacyPackages.${system}) cacert;
-          };
+          paths = [ pkgs.nix ] ++ import ./toolchain.nix { inherit pkgs nixpkgs; };
         };
 
         # Pinned: the packer must be the nix the closure carries.
