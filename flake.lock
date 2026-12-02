@@ -97,22 +97,6 @@
         "type": "github"
       }
     },
-    "nixpkgs-cacert": {
-      "locked": {
-        "lastModified": 1796234844,
-        "narHash": "sha256-GpwbYVPGj8jNadIX1gWJtFMqB8BzY6TCOnq7/MgJnOc=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "5b4e9b5911cd70c145bee33850177c4f1911c6ad",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixos-unstable-small",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
     "nixpkgs_2": {
       "locked": {
         "lastModified": 1796090349,
@@ -183,8 +167,7 @@
       "inputs": {
         "hermes-agent": "hermes-agent",
         "nixgl": "nixgl",
-        "nixpkgs": "nixpkgs_2",
-        "nixpkgs-cacert": "nixpkgs-cacert"
+        "nixpkgs": "nixpkgs_2"
       }
     },
     "uv2nix": {
