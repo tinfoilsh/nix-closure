@@ -473,7 +473,7 @@ let
   services = with pkgs; [
     caddy
     etcd
-    garage
+    garage_2
     mailpit
     mariadb
     nats-server
@@ -669,7 +669,6 @@ let
     linode-cli
     scaleway-cli
     s5cmd
-    minio-client
     regclient
     azure-storage-azcopy
     supabase-cli

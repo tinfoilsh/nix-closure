@@ -40,6 +40,18 @@
                 #undef ONCE_FLAG_INIT'
               '';
             });
+            # GHC 9.12 ships time and Cabal-syntax newer than hadolint's dependencies allow.
+            haskellPackages = prev.haskellPackages.extend (
+              _: hprev: {
+                language-docker = final.haskell.lib.doJailbreak hprev.language-docker;
+                spdx = final.haskell.lib.doJailbreak hprev.spdx;
+              }
+            );
+            mycli = prev.mycli.overridePythonAttrs (old: {
+              pythonRelaxDeps = old.pythonRelaxDeps ++ [ "pycryptodomex" ];
+            });
+            # surrealdb vendors a prefixed jemalloc, which nixpkgs' cargo hook would swap for the system one.
+            surrealdb = prev.surrealdb.overrideAttrs { dontCargoUseSystemLibs = true; };
             droid = final.callPackage ./pkgs/droid.nix { };
             envoy = final.callPackage ./pkgs/envoy.nix { };
             qdrant = final.callPackage ./pkgs/qdrant.nix { };
@@ -57,7 +69,7 @@
         # openclaw is flagged for prompt injection with full system access, which the sandbox contains.
         config.permittedInsecurePackages = [
           "python3.14-ecdsa-0.19.2"
-          "openclaw-2026.6.33"
+          "openclaw-2026.10.5"
         ];
       };
     in
