@@ -431,6 +431,7 @@ let
   # The desktop supplies Chromium and Firefox; mermaid-cli also uses Chromium.
   networkAndWeb = with pkgs; [
     aria2
+    cloudflared
     croc
     curl
     dnsutils
@@ -441,7 +442,9 @@ let
     mitmproxy
     mkcert
     mtr
+    netbird
     netcat-gnu
+    ngrok
     nmap
     openssh
     openssl
@@ -449,11 +452,16 @@ let
     rsync
     socat
     step-cli
+    # Mesh VPNs and tunnels reach peers only through plain tcp or udp connections the owner allows.
+    tailscale
     tcpdump
+    # A bunker joins a Teleport cluster as a node through the Perimeter's teleport connection.
+    teleport
     traceroute
     websocat
     wget
     xh
+    zerotierone
     oha
     k6
     vegeta
