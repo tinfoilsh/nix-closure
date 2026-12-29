@@ -9,7 +9,7 @@ Pack a Nix closure into an artifact for [modelwrap](https://github.com/tinfoilsh
 
 The staged tree is a function of the closure alone. The store db is rebuilt from `nix-store --dump-db` with the nix the closure carries, which keeps copy order, substituter signatures, registration times and the staging path out of the root hash. What is left is whether the closure's own paths build bit for bit, so a verifier who substitutes them from the same cache reproduces the artifact.
 
-`.#closure` is a `buildEnv` over the set in [`toolchain.nix`](toolchain.nix): coding agents, language runtimes and build tools, language servers, checkers, formatters, data and text tools, network tools and a headless Chromium, local databases, web servers and queues, debuggers and profilers, a shell substrate, and the cloud and supply-chain CLIs. Everything comes from nixpkgs except `droid`, which Factory ships only as a prebuilt binary, and `hermes-agent`, which comes from Nous Research's flake.
+`.#closure` is a `buildEnv` over the set in [`toolchain.nix`](toolchain.nix): coding agents, language runtimes and build tools, language servers, checkers, formatters, data and text tools, network tools and a headless Chromium, local databases, web servers and queues, debuggers and profilers, a shell substrate, and the cloud and supply-chain CLIs, desktop software for documents, media, science and engineering, and preloaded Python, R, Haskell and npm libraries. Everything comes from nixpkgs except `droid`, which Factory ships only as a prebuilt binary, `hermes-agent`, which comes from Nous Research's flake, and the npm packages locked in [`pkgs/node-modules`](pkgs/node-modules).
 
 The set is wide enough to collide on shared names. `toolchain.nix` demotes the loser where the winner matters (gcc owns `cc`, GNU parallel owns `parallel`, nixpkgs' rustc owns `rustc` over rustup's shim) and `ignoreCollisions` absorbs the rest.
 
@@ -20,6 +20,23 @@ The pack carries a profile, `nix/var/nix/profiles/default`, that points at the c
 Link `/bin/bash` and `/usr/bin/env` to the profile. Scripts hardcode both, and neither can come from the pack itself: the pack is mounted at `/nix`, so `/bin` and `/usr/bin` belong to the container's rootfs.
 
 `<profile>/etc/nix/registry.json` pins `nixpkgs` to the tree the pack was built from. Point `flake-registry` in `nix.conf` at it and `nix run nixpkgs#x`, `nix shell nixpkgs#x` and `nix-shell -p x` evaluate to the paths the pack already holds, so anything it carries is neither fetched nor built again. `stdenv` is in the closure for the same reason: `nix-shell -p` realises it.
+
+`require` finds the npm packages through `NODE_PATH`. `import` and bundlers need them in the project:
+
+```bash
+mkdir node_modules && ln -s "$SANDBOX_NODE_MODULES"/* "$SANDBOX_NODE_MODULES"/.bin node_modules/
+```
+
+Rust crates, Go modules and Haskell packages are preloaded too, for use without a registry:
+
+```bash
+cargo --config "$SANDBOX_CARGO_CONFIG" build --offline
+cp "$SANDBOX_GO_MOD"/go.{mod,sum} . && chmod u+w go.{mod,sum} && go mod edit -module app
+GOPROXY="file://$SANDBOX_GOPROXY" go build ./...
+CABAL_CONFIG=/dev/null cabal build --offline
+```
+
+A Go project has to start from that `go.mod`, because only the versions it selects are preloaded.
 
 `rustup` is in the closure because it was asked for, but its shims resolve nothing until they have downloaded a toolchain, which the enclave has no network for. Use the nixpkgs `cargo` and `rustc` that the closure carries.
 

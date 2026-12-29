@@ -17,6 +17,13 @@ let
       export LOCALE_ARCHIVE=${pkgs.glibcLocales}/lib/locale/locale-archive
       export TZDIR=${pkgs.tzdata}/share/zoneinfo
       export LANG=C.UTF-8
+      export FONTCONFIG_FILE=${pkgs.sandbox-desktop.fontconfig}
+      export NLTK_DATA=${nltkData}
+      export SANDBOX_NODE_MODULES=${pkgs.sandbox-node-modules}/lib/node_modules
+      export NODE_PATH="$SANDBOX_NODE_MODULES"
+      export SANDBOX_CARGO_CONFIG=${cargoConfig}
+      export SANDBOX_GOPROXY=${goProxy}
+      export SANDBOX_GO_MOD=${./pkgs/go-modules}
       export PLAYWRIGHT_BROWSERS_PATH=${pkgs.playwright-driver.browsers}
       export PRISMA_SCHEMA_ENGINE_BINARY=${pkgs.prisma-engines}/bin/schema-engine
       export JAVA_HOME_17=${pkgs.jdk17}
@@ -71,8 +78,10 @@ let
     };
   };
 
-  python = pkgs.python313.withPackages (
-    p: with p; [
+  pythonLibraries =
+    p:
+    with p;
+    [
       numpy
       pandas
       polars
@@ -92,8 +101,659 @@ let
       ipython
       pytest
       rich
+      # office and PDF
+      python-pptx
+      xlsxwriter
+      xlrd
+      pyxlsb
+      odfpy
+      msoffcrypto-tool
+      olefile
+      oletools
+      mammoth
+      markitdown
+      pypandoc
+      pyexcel
+      formulas
+      tablib
+      reportlab
+      fpdf2
+      pdfplumber
+      pymupdf
+      pikepdf
+      pdfminer-six
+      pdf2image
+      pytesseract
+      camelot
+      tabula-py
+      docx2txt
+      weasyprint
+      extract-msg
+      mail-parser
+      python-oxmsg
+      unstructured
+      docling
+      deep-translator
+      argostranslate
+      # notebooks, charts, apps
+      manim
+      manim-slides
+      manimpango
+      (manimgl.overridePythonAttrs {
+        postPatch = ''
+          substituteInPlace manimlib/__init__.py \
+            --replace-fail "import pkg_resources" "import importlib.metadata" \
+            --replace-fail "pkg_resources.get_distribution" "importlib.metadata.distribution"
+        '';
+      })
+      jupyter
+      jupyterlab
+      notebook
+      jupyter-book
+      jupytext
+      papermill
+      nbconvert
+      ipywidgets
+      ipympl
+      marimo
+      seaborn
+      plotly
+      kaleido
+      altair
+      bokeh
+      plotnine
+      holoviews
+      hvplot
+      panel
+      pygal
+      great-tables
+      wordcloud
+      squarify
+      mplfinance
+      adjusttext
+      streamlit
+      dash
+      # data, statistics, machine learning
+      duckdb
+      adbc-driver-manager
+      sqlalchemy
+      sqlmodel
+      ibis-framework
+      pyreadstat
+      rpy2
+      dask
+      xarray
+      zarr
+      tables
+      h5py
+      netcdf4
+      fastparquet
+      petl
+      pandera
+      statsmodels
+      sympy
+      networkx
+      igraph
+      xgboost
+      lightgbm
+      catboost
+      shap
+      optuna
+      mlflow
+      pymc
+      arviz
+      bambi
+      numpyro
+      pyro-ppl
+      emcee
+      lifelines
+      scikit-survival
+      prophet
+      pingouin
+      arch
+      tsfresh
+      umap-learn
+      hdbscan
+      rapidfuzz
+      jellyfish
+      numba
+      cython
+      cvxpy
+      pulp
+      ortools
+      pyomo
+      casadi
+      nlopt
+      simpy
+      control
+      gymnasium
+      # AI
+      torch
+      torchvision
+      torchaudio
+      transformers
+      sentence-transformers
+      datasets
+      tiktoken
+      accelerate
+      peft
+      trl
+      diffusers
+      timm
+      ultralytics
+      onnxruntime
+      tensorflow
+      keras
+      jax
+      flax
+      spacy
+      nltk
+      gensim
+      llama-cpp-python
+      faiss
+      chromadb
+      lancedb
+      sqlite-vec
+      hnswlib
+      langchain
+      llama-index
+      openai
+      anthropic
+      p.mcp
+      litellm
+      instructor
+      dspy
+      outlines
+      guidance
+      # images, audio, video
+      opencv4
+      scikit-image
+      imageio
+      rembg
+      pillow-heif
+      rawpy
+      exifread
+      imagehash
+      face-recognition
+      easyocr
+      moviepy
+      av
+      librosa
+      soundfile
+      pydub
+      mido
+      mutagen
+      noisereduce
+      scenedetect
+      faster-whisper
+      openai-whisper
+      kokoro
+      speechrecognition
+      pyttsx3
+      # drawing, 3D, games, GUI
+      pycairo
+      cairosvg
+      svgwrite
+      drawsvg
+      svgpathtools
+      fonttools
+      diagrams
+      schemdraw
+      graphviz
+      pyx
+      trimesh
+      numpy-stl
+      pyvista
+      vtk
+      ezdxf
+      pygame
+      pyglet
+      moderngl
+      pyopengl
+      pyqt6
+      pyside6
+      tkinter
+      kivy
+      textual
+      # maps and science
+      geopandas
+      shapely
+      fiona
+      pyogrio
+      rasterio
+      pyproj
+      cartopy
+      folium
+      osmnx
+      geopy
+      h3
+      gpxpy
+      biopython
+      rdkit
+      astropy
+      scanpy
+      anndata
+      pysam
+      mne
+      nibabel
+      pydicom
+      simpleitk
+      (itk.overrideAttrs (o: {
+        # SWIG 4.5 no longer provides the Python 2 integer functions.
+        postPatch = o.postPatch + ''
+          grep -rl PyInt_ Modules/Bridge/NumPy/include Wrapping/Generators/Python/PyBase |
+            xargs sed -i 's/\bPyInt_/PyLong_/g'
+        '';
+      }))
+      monai
+      nilearn
+      ase
+      openmm
+      pyscf
+      obspy
+      skyfield
+      ephem
+      cirq
+      qiskit
+      qutip
+      # web, security, hardware
+      fastapi
+      uvicorn
+      flask
+      django
+      playwright
+      selenium
+      scrapy
+      trafilatura
+      html2text
+      markdownify
+      feedparser
+      icalendar
+      vobject
+      ics
+      python-magic
+      py7zr
+      dateparser
+      pycountry
+      holidays
+      phonenumbers
+      faker
+      qrcode
+      pyzbar
+      cryptography
+      scapy
+      pwntools
+      capstone
+      pefile
+      lief
+      pyserial
+      pyusb
+    ]
+    # The transformer models need a spacy-curated-transformers older than the pinned one.
+    ++ lib.attrValues (
+      lib.filterAttrs (n: v: lib.isDerivation v && !lib.hasSuffix "_trf" n) spacy-models
+    )
+    # Their tests, or the version they report, disagree with the pinned dependencies.
+    ++
+      map
+        (
+          pkg:
+          pkg.overridePythonAttrs {
+            doCheck = false;
+            dontCheckPythonMetadata = true;
+          }
+        )
+        [
+          datashader
+          smolagents
+        ];
+  # mlflow and mlflow-skinny, among others, ship the same files.
+  python = (pkgs.python313.withPackages pythonLibraries).override { ignoreCollisions = true; };
+  rLibraries = with pkgs.rPackages; [
+    tidyverse
+    ggplot2
+    data_table
+    lme4
+    survival
+    shiny
+    rmarkdown
+    knitr
+    quarto
+    forecast
+    caret
+    randomForest
+    brms
+    rstan
+    DESeq2
+    Seurat
+    haven
+    readxl
+    openxlsx
+    plotly
+    devtools
+  ];
+  rEnv = pkgs.rWrapper.override { packages = rLibraries; };
+  # Typst, NLTK and editor extensions fetch these on demand, so they ship in the pack.
+  typstWithPackages = pkgs.typst.withPackages (
+    p:
+    lib.filter lib.isDerivation (
+      lib.attrValues (lib.filterAttrs (name: _: builtins.match ".*_[0-9]+_[0-9]+_[0-9]+" name == null) p)
+    )
+  );
+  nltkData = pkgs.symlinkJoin {
+    name = "sandbox-nltk-data";
+    paths = lib.filter lib.isDerivation (lib.attrValues pkgs.nltk-data);
+  };
+  haskellWithLibraries = pkgs.haskellPackages.ghcWithHoogle (
+    p: with p; [
+      aeson
+      aeson-pretty
+      algebraic-graphs
+      ansi-terminal
+      arithmoi
+      async
+      attoparsec
+      base16-bytestring
+      base64-bytestring
+      bifunctors
+      blaze-html
+      brick
+      cassava
+      cereal
+      Chart
+      Chart-diagrams
+      clock
+      cmark-gfm
+      colour
+      comonad
+      conduit
+      conduit-extra
+      criterion
+      crypton
+      data-default
+      data-fix
+      diagrams
+      diagrams-svg
+      distributive
+      dlist
+      either
+      extra
+      fgl
+      fingertree
+      foldl
+      formatting
+      free
+      fsnotify
+      generic-lens
+      gloss
+      hashable
+      hashtables
+      heaps
+      hedgehog
+      hedis
+      hmatrix
+      hspec
+      http-api-data
+      http-client
+      http-client-tls
+      http-conduit
+      http-types
+      HUnit
+      JuicyPixels
+      lens
+      lens-aeson
+      lifted-base
+      linear
+      logict
+      lucid
+      massiv
+      math-functions
+      megaparsec
+      microlens
+      monad-control
+      monad-logger
+      mono-traversable
+      mutable-containers
+      mwc-random
+      network
+      network-uri
+      optics
+      optparse-applicative
+      pandoc
+      pandoc-types
+      parallel
+      persistent
+      persistent-sqlite
+      pipes
+      polysemy
+      postgresql-simple
+      pretty-simple
+      prettyprinter
+      primitive
+      profunctors
+      psqueues
+      QuickCheck
+      raw-strings-qq
+      random
+      recursion-schemes
+      regex-tdfa
+      req
+      resourcet
+      retry
+      safe
+      safe-exceptions
+      scientific
+      scotty
+      sdl2
+      semigroupoids
+      servant
+      servant-client
+      servant-server
+      shake
+      shakespeare
+      singletons
+      split
+      sqlite-simple
+      statistics
+      streaming
+      streamly
+      tagged
+      tasty
+      tasty-hunit
+      tasty-quickcheck
+      text-icu
+      these
+      tls
+      turtle
+      typed-process
+      unliftio
+      unordered-containers
+      utf8-string
+      uuid
+      vector
+      vector-algorithms
+      vty
+      wai
+      wai-extra
+      warp
+      websockets
+      wreq
+      xml-conduit
+      yaml
+      yesod
+      zip-archive
+      zlib
+      effectful
+      kan-extensions
+      indexed-traversable
+      witherable
+      selective
+      monad-par
+      sbv
+      what4
+      blaze-svg
+      reanimate
+      integer-logarithms
     ]
   );
+  juliaWithLibraries = pkgs.julia_112.withPackages [
+    "DataFrames"
+    "CSV"
+    "JSON"
+    "JSON3"
+    "YAML"
+    "Arrow"
+    "XLSX"
+    "SQLite"
+    "DuckDB"
+    "HTTP"
+    "Plots"
+    "CairoMakie"
+    "StatsBase"
+    "StatsPlots"
+    "Distributions"
+    "GLM"
+    "HypothesisTests"
+    "MLJ"
+    "Flux"
+    "Zygote"
+    "ForwardDiff"
+    "Optim"
+    "JuMP"
+    "HiGHS"
+    "DifferentialEquations"
+    "Symbolics"
+    "Unitful"
+    "QuadGK"
+    "Interpolations"
+    "FFTW"
+    "DSP"
+    "SpecialFunctions"
+    "Roots"
+    "Polynomials"
+    "StaticArrays"
+    "CategoricalArrays"
+    "DataStructures"
+    "Graphs"
+    "Images"
+    "FileIO"
+    "Pluto"
+    "Revise"
+    "IJulia"
+    "BenchmarkTools"
+    "ProgressMeter"
+  ];
+  rubyWithLibraries = pkgs.ruby.withPackages (
+    p: with p; [
+      activerecord
+      activesupport
+      bigdecimal
+      csv
+      dotenv
+      faraday
+      jekyll
+      jwt
+      kramdown
+      mini_magick
+      minitest
+      mysql2
+      nokogiri
+      pg
+      pry
+      puma
+      rack
+      rails
+      rake
+      redis
+      rmagick
+      rouge
+      rspec
+      rubocop
+      sequel
+      sinatra
+      sqlite3
+      thor
+      webrick
+    ]
+  );
+  perlWithLibraries = pkgs.perl.withPackages (
+    p: with p; [
+      BioPerl
+      DateTime
+      DBDPg
+      DBDSQLite
+      DBI
+      ExcelWriterXLSX
+      GD
+      HTMLParser
+      ImageExifTool
+      JSON
+      JSONXS
+      LWP
+      Mojolicious
+      Moo
+      Moose
+      PathTiny
+      PDL
+      SpreadsheetParseExcel
+      TestMost
+      TextCSV
+      TryTiny
+      XMLLibXML
+      YAML
+    ]
+  );
+  luaWithLibraries = pkgs.lua5_4.withPackages (
+    p: with p; [
+      argparse
+      busted
+      http
+      inspect
+      lpeg
+      lsqlite3
+      lua-cjson
+      lua-term
+      luafilesystem
+      luasec
+      luasocket
+      luautf8
+      lyaml
+      penlight
+    ]
+  );
+  # Cargo and Go read these only when pointed at them, so they can still reach their registries.
+  cargoConfig = pkgs.writeText "sandbox-cargo.toml" ''
+    [source.crates-io]
+    replace-with = "sandbox"
+
+    [source.sandbox]
+    directory = "${pkgs.rustPlatform.importCargoLock { lockFile = ./pkgs/rust-crates/Cargo.lock; }}"
+  '';
+  goProxy =
+    (pkgs.buildGoModule {
+      pname = "sandbox-go-modules";
+      version = "1";
+      src = ./pkgs/go-modules;
+      proxyVendor = true;
+      vendorHash = "sha256-t+wMvD5+8v5X1oUiZtO4RfbHwdQPlVQA779Rz3qXtB4=";
+    }).goModules;
+  editorExtensions = with pkgs.vscode-extensions; [
+    charliermarsh.ruff
+    dbaeumer.vscode-eslint
+    esbenp.prettier-vscode
+    golang.go
+    james-yu.latex-workshop
+    jnoortheen.nix-ide
+    llvm-vs-code-extensions.vscode-clangd
+    ms-python.python
+    ms-toolsai.jupyter
+    myriad-dreamin.tinymist
+    redhat.java
+    redhat.vscode-yaml
+    reditorsupport.r
+    rust-lang.rust-analyzer
+    tamasfe.even-better-toml
+  ];
   postgres = pkgs.postgresql.withPackages (p: [
     p.pgvector
     p.postgis
@@ -143,15 +803,15 @@ let
     gradle
     jdk21
     kotlin
-    lua5_4
+    luaWithLibraries
     maven
     nodejs
-    perl
+    perlWithLibraries
     php
     phpPackages.composer
     pnpm
     python
-    ruby
+    rubyWithLibraries
     typescript
     uv
     yarn
@@ -160,7 +820,7 @@ let
     beamPackages.erlang
     rebar3
     gleam
-    ghc
+    haskellWithLibraries
     cabal-install
     stack
     ocaml
@@ -177,9 +837,9 @@ let
     odin
     swift
     sbcl
-    julia
-    R
-    octave
+    juliaWithLibraries
+    rEnv
+    octaveFull
     dart
     luajit
     luarocks
@@ -398,7 +1058,7 @@ let
     dasel
     duckdb
     exiftool
-    ffmpeg-headless
+    ffmpeg-full
     fx
     ghostscript
     graphviz
@@ -419,7 +1079,7 @@ let
     sqlite
     sqlite-utils
     tesseract
-    typst
+    typstWithPackages
     xmlstarlet
     yq-go
   ];
@@ -467,7 +1127,7 @@ let
     gping
     trippy
     iperf3
-    wireshark-cli
+    wireshark
   ];
 
   # Backend code an agent cannot run is code it cannot verify.
@@ -847,7 +1507,7 @@ let
     zola
     hugo
     asciidoctor
-    texliveMedium
+    texliveFull
     librsvg
     oxipng
     pngquant
@@ -869,8 +1529,451 @@ let
     gum
     yt-dlp
   ];
+  quartoWithLibraries = pkgs.quarto.override {
+    # Quarto would build its own copy of this environment, without ignoreCollisions.
+    python3.withPackages = _: python;
+    extraRPackages = rLibraries;
+  };
+  documentTools = with pkgs; [
+    quartoWithLibraries
+    calibre
+    pdfarranger
+    pdftk
+    xournalpp
+    diff-pdf
+    diffpdf
+    pdfposter
+    pdfcpu
+    pdf2svg
+    pdfgrep
+    k2pdfopt
+    scribus
+    zettlr
+    joplin-desktop
+    obsidian
+    djvulibre
+    antiword
+    catdoc
+    odt2txt
+    unrtf
+    mdbtools
+    libpst
+    readstat
+    xpdf
+    enscript
+    wkhtmltopdf
+    onlyoffice-desktopeditors
+    presenterm
+    marp-cli
+    reveal-md
+    tectonic
+    typstyle
+    img2pdf
+    unpaper
+    scantailor-advanced
+    gImageReader
+    ocrfeeder
+    cuneiform
+    jbig2enc
+    paperwork
+  ];
+  writingTools = with pkgs; [
+    (aspellWithDicts (d: [ d.en ]))
+    (hunspell.withDicts (d: [ d.en_US-large ]))
+    languagetool
+    wordnet
+    dict
+    sdcv
+    libretranslate
+    anki
+  ];
+  artTools = with pkgs; [
+    gimp
+    inkscape
+    krita
+    darktable
+    rawtherapee
+    digikam
+    libraw
+    libheif
+    libjxl
+    potrace
+    vtracer
+    realesrgan-ncnn-vulkan
+    upscayl
+    rembg
+    hugin
+    enblend-enfuse
+    pinta
+    mypaint
+    lazpaint
+    libresprite
+    aseprite
+    blockbench
+    synfigstudio
+    pencil2d
+    glaxnimate
+    rnote
+    openboard
+    gmic
+    mat2
+    fontforge
+    gcolor3
+    figlet
+    chafa
+    qrencode
+    zbar
+  ];
+  mediaTools = with pkgs; [
+    kdePackages.kdenlive
+    shotcut
+    handbrake
+    vlc
+    mpv
+    mkvtoolnix
+    mediainfo
+    auto-editor
+    ffsubsync
+    audacity
+    tenacity
+    ardour
+    sonic-visualiser
+    whisper-cpp
+    openai-whisper
+    piper-tts
+    espeak-ng
+    flac
+    lame
+    opus-tools
+    lilypond
+    frescobaldi
+    musescore
+    abcm2ps
+    fluidsynth
+    soundfont-fluid
+    timidity
+    lmms
+    hydrogen
+    surge-xt
+    guitarix
+    yoshimi
+    zynaddsubfx
+    calf
+    lsp-plugins
+    mixxx
+    vmpk
+    aubio
+    rubberband
+    supercollider
+    sonic-pi
+    chuck
+    csound
+    puredata
+    faust
+  ];
+  scienceTools = with pkgs; [
+    asymptote
+    gnuplot
+    veusz
+    labplot
+    drawio
+    pikchr
+    svgbob
+    ditaa
+    structurizr-cli
+    sage
+    maxima
+    wxmaxima
+    pari
+    gap
+    giac
+    yacas
+    singular
+    macaulay2
+    polymake
+    scilab-bin
+    z3
+    cvc5
+    lean4
+    coq
+    isabelle
+    agda
+    tlaplus
+    dafny
+    why3
+    fstar
+    glpk
+    scip
+    highs
+    cbc
+    ipopt
+    minizinc
+    clingo
+    swi-prolog
+    souffle
+    gretl
+    pspp
+    jasp-desktop
+    geogebra6
+    root
+    paraview
+    elmerfem
+    gmsh
+    stellarium
+    snakemake
+    nextflow
+    samtools
+    bcftools
+    bwa
+    minimap2
+    blast
+    muscle
+    fastqc
+    igv
+    bedtools
+    openbabel
+    avogadro2
+    pymol
+    gromacs
+    lammps
+  ];
+  engineeringTools = with pkgs; [
+    blender
+    freecad
+    openscad
+    solvespace
+    meshlab
+    f3d
+    povray
+    openvdb
+    openrocket
+    prusa-slicer
+    orca-slicer
+    candle
+    librecad
+    qcad
+    kicad
+    librepcb
+    horizon-eda
+    fritzing
+    ngspice
+    qucs-s
+    simulide
+    logisim-evolution
+    digital
+    verilator
+    iverilog
+    ghdl
+    nvc
+    yosys
+    nextpnr
+    gtkwave
+    arduino-cli
+    platformio
+    gcc-arm-embedded
+    pkgsCross.avr.buildPackages.gcc
+    avrdude
+    esptool
+    picotool
+    openocd
+    dfu-util
+    minicom
+    picocom
+    sigrok-cli
+    pulseview
+    gnuradio
+    gqrx
+    qemu
+    qgis
+    gdal
+    proj
+    josm
+    osmium-tool
+    tippecanoe
+    gpsbabel
+    viking
+    gpxsee
+    openorienteering-mapper
+  ];
+  gameTools = with pkgs; [
+    godot_4
+    godot_4-export-templates-bin
+    love
+    raylib
+    SDL2
+    sfml
+    glfw
+    bullet
+    ogre
+    assimp
+    mesa-demos
+    vulkan-tools
+    renderdoc
+    glslang
+    shaderc
+    stockfish
+    gnuchess
+    katago
+    frotz
+    inform7
+    dosbox-staging
+    scummvm
+    retroarch
+    mame
+    mgba
+    wineWow64Packages.stable
+    winetricks
+    nethack
+    crawl
+    wesnoth
+    supertux
+    supertuxkart
+    openttd
+  ];
+  # gnat, chicken, gambit, mono and tinycc share command names with the main compilers and ghostscript.
+  extraLanguages =
+    with pkgs;
+    map lowPrio [
+      chicken
+      gambit
+      gnat
+      mono
+      musl
+      tinycc
+    ]
+    ++ [
+      dmd
+      ldc
+      vlang
+      fpc
+      lazarus
+      gprbuild
+      gnucobol
+      fasm
+      yasm
+      gforth
+      pharo
+      gnu-smalltalk
+      guile
+      mitscheme
+      mlton
+      smlnj
+      factor-lang
+      picat
+      mercury
+      haxe
+      idris2
+      purescript
+      hare
+      janet
+      rakudo
+      tcl
+      tk
+      io
+      sdcc
+      cc65
+      flutter
+      android-tools
+      android-studio
+    ];
+  moneyTools = with pkgs; [
+    ledger
+    hledger
+    beancount
+    fava
+    gnucash
+    kmymoney
+    ta-lib
+    quantlib
+  ];
+  recoveryTools = with pkgs; [
+    testdisk
+    ddrescue
+    sleuthkit
+    volatility3
+    john
+    hashcat
+    yara
+    clamav
+    ghidra
+    radare2
+    imhex
+    ghex
+    veracrypt
+    keepassxc
+    cryptsetup
+    libguestfs
+    squashfsTools
+    cdrtools
+    xorriso
+    innoextract
+    msitools
+    unrar
+    unar
+    _7zz
+    borgbackup
+    restic
+    par2cmdline
+    czkawka
+    jdupes
+    rmlint
+  ];
+  referenceTools = with pkgs; [
+    (lowPrio tldr)
+    kiwix
+    kiwix-tools
+    zeal
+    tealdeer
+    cheat
+    navi
+    python3.doc
+    llama-cpp
+    ollama
+    docling
+    tika
+  ];
+  desktopApps = with pkgs; [
+    (vscode-with-extensions.override { vscodeExtensions = editorExtensions; })
+    (vscode-with-extensions.override {
+      vscode = vscodium;
+      vscodeExtensions = editorExtensions;
+    })
+    zed-editor
+    sublime4
+    evince
+    kdePackages.okular
+    zathura
+    sioyek
+    qpdfview
+    foliate
+    mcomix
+    ristretto
+    file-roller
+    kdePackages.ark
+    peazip
+    fsearch
+    galculator
+    gnumeric
+    abiword
+    dbeaver-bin
+    sqlitebrowser
+    meld
+    thunderbird
+  ];
 in
 lib.concatLists [
+  documentTools
+  writingTools
+  artTools
+  mediaTools
+  scienceTools
+  engineeringTools
+  gameTools
+  extraLanguages
+  moneyTools
+  recoveryTools
+  referenceTools
+  desktopApps
   docsAndMedia
   databaseClients
   security
