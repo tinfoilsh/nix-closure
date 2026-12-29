@@ -10,6 +10,22 @@ let
     pkgs.dejavu_fonts
     pkgs.noto-fonts
     pkgs.noto-fonts-color-emoji
+    pkgs.noto-fonts-cjk-sans
+    pkgs.noto-fonts-cjk-serif
+    pkgs.liberation_ttf
+    pkgs.corefonts
+    pkgs.vista-fonts
+    pkgs.google-fonts
+    pkgs.inter
+    pkgs.roboto
+    pkgs.source-sans
+    pkgs.source-serif
+    pkgs.source-code-pro
+    pkgs.fira-code
+    pkgs.font-awesome
+    pkgs.lmodern
+    pkgs.gyre-fonts
+    pkgs.font-manager
   ];
   fontconfig = pkgs.makeFontsConf { fontDirectories = fonts; };
   alsaConfig = pkgs.writeText "sandbox-desktop-alsa.conf" ''
@@ -277,5 +293,6 @@ in
 pkgs.buildEnv {
   name = "sandbox-desktop";
   paths = packages ++ [ launcher ];
+  passthru = { inherit fontconfig; };
   meta.mainProgram = "sandbox-desktop";
 }
