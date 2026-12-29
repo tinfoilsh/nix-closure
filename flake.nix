@@ -44,6 +44,44 @@
                 spdx = final.haskell.lib.doJailbreak hprev.spdx;
               }
             );
+            # Pkg.build fails on weak dependencies that nixpkgs' minimal Julia registry cannot name.
+            julia_112 = prev.julia_112 // {
+              withPackages =
+                final.callPackage
+                  (final.applyPatches {
+                    name = "julia-modules";
+                    src = "${final.path}/pkgs/development/julia-modules";
+                    patches = [ ./pkgs/julia-weak-deps.patch ];
+                  })
+                  {
+                    julia = prev.julia_112;
+                    # ZeroMQ_jll links libsodium.so.23, which libsodium_jll 1.0.22 no longer ships.
+                    augmentedRegistry = final.applyPatches {
+                      name = "julia-registry";
+                      src = final.callPackage "${final.path}/pkgs/development/julia-modules/registry.nix" { };
+                      postPatch = ''
+                        sed -i '/^\["1.0.22+0"\]$/a yanked = true' jll/L/libsodium_jll/Versions.toml
+                      '';
+                    };
+                  };
+            };
+            # Isabelle's cvc5 1.2.0 predates CMake 4.5.
+            isabelle = prev.isabelle.override {
+              cvc5 = final.cvc5.overrideAttrs (old: {
+                patches = old.patches or [ ] ++ [
+                  (final.fetchpatch {
+                    url = "https://github.com/cvc5/cvc5/commit/afabed488b81710676fa81df408989d550779988.patch";
+                    hash = "sha256-uNq9sUD/46RtprCRby1UqRQwHXNJNR1wc0uTSiE5yDQ=";
+                  })
+                ];
+              });
+            };
+            # SWIG 4.5 no longer provides Python 2 compatibility macros.
+            mypaint = prev.mypaint.overrideAttrs (old: {
+              postPatch = old.postPatch or "" + ''
+                substituteInPlace lib/tiledsurface.hpp --replace-fail PyString_FromString PyUnicode_FromString
+              '';
+            });
             mycli = prev.mycli.overridePythonAttrs (old: {
               pythonRelaxDeps = old.pythonRelaxDeps ++ [ "pycryptodomex" ];
             });

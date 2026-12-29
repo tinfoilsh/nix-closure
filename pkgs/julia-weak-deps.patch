@@ -1,0 +1,25 @@
+diff --git a/python/minimal_registry.py b/python/minimal_registry.py
+--- a/python/minimal_registry.py
++++ b/python/minimal_registry.py
+@@ -75,10 +75,19 @@ for (uuid, versions) in uuid_to_versions.items():
+ 
+     os.makedirs(out_path / path)
+ 
+-    # Copy some files to the minimal repo unchanged
++    # Pkg.build has to name every dependency listed here, so leave out weak ones that are not installed
++    absent = set()
++    weak_path = registry_path / path / "WeakDeps.toml"
++    if weak_path.exists():
++      weak = toml.load(weak_path)
++      absent = {n for t in weak.values() for n, u in t.items() if u in full_registry["packages"] and u not in uuid_to_versions}
++
++    # Copy some files to the minimal repo, without the absent dependencies
+     for f in ["Compat.toml", "Deps.toml", "WeakCompat.toml", "WeakDeps.toml"]:
+       if (registry_path / path / f).exists():
+-        shutil.copy2(registry_path / path / f, out_path / path)
++        tables = toml.load(registry_path / path / f)
++        with open(out_path / path / f, "w") as out:
++          toml.dump({r: {n: v for n, v in t.items() if n not in absent} for r, t in tables.items()}, out)
+ 
+     # Copy the Versions.toml file, trimming down to the versions we care about.
+     # In the case where versions=None, this is a weak dep, and we keep all versions.
