@@ -90,6 +90,7 @@
             droid = final.callPackage ./pkgs/droid.nix { };
             envoy = final.callPackage ./pkgs/envoy.nix { };
             qdrant = final.callPackage ./pkgs/qdrant.nix { };
+            sandbox-node-modules = final.callPackage ./pkgs/node-modules.nix { };
             selkies = final.callPackage ./pkgs/selkies.nix { };
             nixgl = import nixgl {
               pkgs = final;

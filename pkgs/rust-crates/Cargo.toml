@@ -1,0 +1,132 @@
+[package]
+name = "sandbox-rust-crates"
+version = "0.0.0"
+edition = "2024"
+
+[dependencies]
+actix-web = "4.25.1"
+aes-gcm = "0.11.1"
+anyhow = "1.0.105"
+arrayvec = "0.7.9"
+askama = "0.16.1"
+async-trait = "0.1.95"
+axum = { version = "0.8.9", features = ["ws", "multipart", "macros"] }
+base64 = "0.23.1"
+bevy = "0.20.1"
+bincode = "3.0.0"
+bitflags = "2.13.2"
+bytes = "1.12.2"
+chacha20poly1305 = "0.11.0"
+chrono = { version = "0.4.46", features = ["serde"] }
+clap = { version = "4.6.10", features = ["derive", "env"] }
+colored = "3.1.1"
+config = "0.15.27"
+console = "0.16.8"
+criterion = { version = "0.8.2", features = ["html_reports"] }
+crossbeam = "0.8.5"
+crossterm = "0.29.0"
+csv = "1.4.0"
+ctrlc = "3.5.4"
+dashmap = "6.2.1"
+derive_more = { version = "2.1.1", features = ["full"] }
+dialoguer = "0.12.1"
+diesel = { version = "2.4.1", features = ["sqlite"] }
+directories = "6.0.0"
+dotenvy = "0.15.7"
+duct = "1.1.2"
+ed25519-dalek = "3.0.0"
+env_logger = "0.11.13"
+flate2 = "1.2.0"
+futures = "0.3.34"
+glob = "0.3.4"
+hex = "0.4.3"
+hmac = "0.13.0"
+hyper = { version = "1.13.1", features = ["full"] }
+ignore = "0.4.35"
+image = "0.25.10"
+indexmap = "2.15.0"
+indicatif = "0.18.6"
+insta = "1.49.0"
+itertools = "0.16.0"
+lazy_static = "1.5.1"
+libc = "0.2.192"
+log = "0.4.35"
+macroquad = "0.4.16"
+memmap2 = "0.9.12"
+minijinja = "3.1.0"
+mockall = "0.15.0"
+nalgebra = "0.35.0"
+ndarray = { version = "0.17.2", features = ["serde"] }
+nix = { version = "0.32.0", features = ["fs", "process", "signal"] }
+nom = "8.0.0"
+notify = "9.0.1"
+num = "0.4.3"
+num-bigint = "0.5.1"
+num_cpus = "1.17.0"
+once_cell = "1.21.4"
+parking_lot = "0.13.0"
+pest = "2.9.7"
+pest_derive = "2.9.7"
+petgraph = "0.8.3"
+plotters = "0.3.7"
+polars = { version = "0.55.2", features = ["lazy", "csv", "parquet"] }
+postcard = "1.2.0"
+pretty_assertions = "1.4.1"
+proc-macro2 = "1.0.113"
+proptest = "1.12.0"
+prost = "0.14.6"
+pyo3 = "0.30.1"
+quick-xml = "0.43.0"
+quote = "1.0.47"
+rand = "0.10.5"
+ratatui = "0.30.2"
+rayon = "1.12.0"
+redis = { version = "1.8.6", features = ["tokio-comp"] }
+regex = "1.13.2"
+reqwest = { version = "0.13.5", features = ["json", "blocking", "stream", "multipart"] }
+ring = "0.17.14"
+rmp-serde = "1.3.1"
+rocket = "0.5.5"
+rusqlite = { version = "0.39", features = ["bundled"] }
+rust_decimal = "1.43.0"
+rustls = "0.23.49"
+scraper = "0.29.0"
+semver = "1.0.28"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+serde_yaml_ng = "0.10.0"
+sha2 = "0.11.3"
+shellexpand = "3.1.2"
+signal-hook = "0.4.7"
+smallvec = "1.16.7"
+sqlx = { version = "0.9.1", features = ["runtime-tokio", "sqlite", "postgres", "chrono", "uuid"] }
+statrs = "0.19.1"
+strum = { version = "0.28.0", features = ["derive"] }
+syn = { version = "3.0.12", features = ["full"] }
+sysinfo = "0.40.5"
+tar = "0.4.47"
+tempfile = "3.27.0"
+tera = "2.4.0"
+thiserror = "2.0.27"
+time = "0.3.55"
+tokio = { version = "1.55.1", features = ["full"] }
+tokio-stream = "0.1.19"
+tokio-util = { version = "0.7.20", features = ["full"] }
+toml = "1.2.3"
+tonic = "0.14.11"
+tower = "0.5.3"
+tower-http = { version = "0.7.1", features = ["full"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter", "json"] }
+url = "2.5.9"
+uuid = { version = "1.30.0", features = ["v4", "v7", "serde"] }
+walkdir = "3.1.1"
+warp = "0.4.4"
+wasm-bindgen = "0.2.131"
+web-sys = { version = "0.3.108", features = ["Window", "Document", "Element", "HtmlElement"] }
+which = "8.0.7"
+winnow = "1.0.5"
+x25519-dalek = "3.0.0"
+yew = "0.23.0"
+zip = "9.10.1"
+zstd = "0.14.6"
